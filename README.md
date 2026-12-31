@@ -1,15 +1,27 @@
+<div align="center">
+
 # JobPilot
 
-**JobPilot** is an agentic career search and outreach platform built with **LangGraph**, **FastAPI**, **arq (Redis)**, **PostgreSQL (`pgvector`)**, and **React + TypeScript + Vite**.
+**Agentic career search, deep-research harness, and human-in-the-loop outreach platform.**
 
-It ingests a candidate's resume PDF, plans and executes multi-source deep research across job boards and semantic search, evaluates and scores opportunities with deterministic guardrails and citation verification, streams live telemetry over WebSockets, and drafts tailored outreach emails with human-in-the-loop (HITL) approval.
+Ingests candidate resumes, plans and executes parallel multi-source job discovery across job boards and semantic search, enforces deterministic guardrails, budgets, and policy governance, verifies every report citation, streams live WebSocket telemetry, and drafts tailored outreach with human approval.
+
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI_%2B_LangGraph-0f766e?style=flat-square)](#quickstart)
+[![Frontend](https://img.shields.io/badge/Frontend-React_19_%2B_Vite-0b3eb5?style=flat-square)](#quickstart)
+[![Storage](https://img.shields.io/badge/Data-PostgreSQL_%2B_pgvector_%2B_Redis-334155?style=flat-square)](#architecture)
+[![License: MIT](https://img.shields.io/badge/License-MIT-15803d?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
 ## Architecture
 
-- **Excalidraw Diagram:** [`jobpilot/assets/jobpilot_architecture.excalidraw`](jobpilot/assets/jobpilot_architecture.excalidraw) (open in [excalidraw.com](https://excalidraw.com) or the VS Code Excalidraw extension)
-- **Event-Driven Overview:** [`jobpilot/assets/job_pilot_arch_event_driven.png`](jobpilot/assets/job_pilot_arch_event_driven.png)
+JobPilot separates **deterministic security, policy governance, budgets, provenance, and observability** (the Enterprise Harness) from LLM reasoning and asynchronous worker execution.
+
+![JobPilot — Event-Driven Architecture](jobpilot/assets/job_pilot_arch_event_driven.png)
+
+> Open the editable architecture blueprint in Excalidraw: **[`jobpilot/assets/jobpilot_architecture.excalidraw`](jobpilot/assets/jobpilot_architecture.excalidraw)**
 
 ```mermaid
 graph TD
@@ -30,72 +42,51 @@ graph TD
     API --> DB
 ```
 
-### Deep-Dive Design Docs
-- [Deep Research Harness Architecture](jobpilot/system_design/deep_research_harness_architecture.md)
-- [Agentic Job Search Architecture](jobpilot/system_design/agentic_job_search_architecture.md)
-- [Worker & Queue Architecture](jobpilot/system_design/worker_queue_architecture.md)
-- [Database Architecture](jobpilot/system_design/database_architecture.md)
-- [Cache Architecture](jobpilot/system_design/cache_architecture.md)
-- [Memory Architecture](jobpilot/system_design/memory_architecture.md)
-- [Template Architecture](jobpilot/system_design/template_architecture.md)
+---
+
+## Core Capabilities
+
+| Area | What it does |
+| :--- | :--- |
+| **Multi-Source Deep Research** | LangGraph `StateGraph` (`jobpilot/core/graph.py`) orchestrates resume extraction, tool-aware planning, parallel scraping (`JobSpy`, `Exa`, `YC`), fact-checking evaluation, context-engineering depth pivots, and cited GFM reporting. |
+| **Enterprise Agent Harness** | Wraps research nodes with `<untrusted_*>` XML prompt boundaries & injection screening (`guardrails.py`), monotonic PDP/PEP policy enforcement (`policy.py`), cost/token/wall-time caps & cooperative cancellation (`budget.py`), and `ToolRegistry` circuit breakers & short-TTL query caching. |
+| **Evidence & Citation Gate** | Canonicalizes URLs, tracks `src-NNN` SHA-256 hashes in `EvidenceLedger`, computes market statistics deterministically in Python (`compute_market_stats()`), and strips hallucinated citations via `verify_citations()`. |
+| **Pluggable MCP & Hybrid RAG** | `MCPToolAdapter` enforces default-deny tool allowlists and tenant scoping; `HybridRAGSearchTool` fuses lexical FTS and `pgvector` cosine similarity via Reciprocal Rank Fusion (RRF). |
+| **Async Worker & Live Telemetry** | `arq` worker (`jobpilot/worker/main.py`) executes long-running LangGraph runs outside FastAPI, dual-writing `TOOL_CALL`, `NODE_STATUS`, and `TOKEN_DELTA` events to Redis Pub/Sub and capped Redis Streams (`?last_event_id=` replay). |
+| **HITL Review & Outreach** | Interactive Search Plan approval, Tinder-style **Sourced Jobs** swipe UI, and **Outreach Hub** email drafting with human feedback loops and tone templates. |
+| **Auth & Upload Security** | Salted `scrypt` password hashes + HS256 JWTs (`AUTH_REQUIRED`), `slowapi` rate limiting, UUID path validation, and PDF magic-byte verification. |
 
 ---
 
-## Repository Layout
-
-```text
-.
-├── jobpilot/                 # Python backend (FastAPI, LangGraph, arq worker, harness)
-│   ├── api/                  # REST routers, WebSocket progress, auth, rate limiting
-│   ├── assets/               # Architecture diagrams (Excalidraw + PNG)
-│   ├── core/                 # Config, LangGraph workflow, state, callbacks
-│   ├── deep_research/        # Planner, parallel scraper, evaluator, reporter, harness/
-│   ├── intelligence/         # LiteLLM & provider factory, scoring, extraction
-│   ├── models/               # SQLModel & Pydantic schemas
-│   ├── outreach/             # Email drafting & tone templates
-│   ├── storage/              # Postgres, Redis Streams/PubSub, R2, memory
-│   ├── system_design/        # Architecture & prompt specs
-│   ├── tests/                # Unit & integration test suites
-│   ├── worker/               # arq background worker settings & tasks
-│   ├── .env.example          # Backend environment template
-│   └── requirements.txt      # Python dependencies
-├── frontend/                 # React 19 + TypeScript + Vite + Tailwind UI
-│   ├── .env.example          # Frontend environment template
-│   └── README.md
-└── run_server.py             # Local Uvicorn entry-point (Windows selector-loop safe)
-```
-
----
-
-## Local Development Setup
+## Quickstart
 
 ### Prerequisites
+
 - **Python 3.11+**
 - **Node.js 20+** and `npm`
-- **PostgreSQL 16 with `pgvector`** (e.g., Neon or local Docker `pgvector/pgvector:pg16`)
-- **Redis** (e.g., Upstash or local Docker `redis:7`)
+- **PostgreSQL 16 with `pgvector`** (e.g., Neon or local `pgvector/pgvector:pg16`)
+- **Redis** (e.g., Upstash or local `redis:7`)
 
 ### 1. Configure Environment Variables
 
-**Backend:**
 ```bash
-cp jobpilot/.env.example jobpilot/.env
-```
-Edit `jobpilot/.env` and set at minimum:
-- `NEON_DATABASE_URL`
-- `UPSTASH_REDIS_URL` (e.g. `redis://localhost:6379`)
-- `LLM_PROVIDER` (`litellm` by default) and `LITELLM_MODELS` + your API key (`GEMINI_API_KEY` or `OPENAI_API_KEY`)
-- `EXA_API_KEY` (for semantic search)
+git clone https://github.com/asjad895/jobpilot.git
+cd jobpilot
 
-**Frontend:**
-```bash
+cp jobpilot/.env.example jobpilot/.env
 cp frontend/.env.example frontend/.env.local
 ```
-Leave `VITE_API_BASE_URL` empty for local dev — Vite proxies `/api` and `/ws` to `http://localhost:8000`.
 
-### 2. Install Dependencies
+Edit `jobpilot/.env` and set at minimum:
+- `NEON_DATABASE_URL` — PostgreSQL connection string
+- `UPSTASH_REDIS_URL` — Redis DSN (e.g., `redis://localhost:6379`)
+- `LLM_PROVIDER` (`litellm` default) and `LITELLM_MODELS` + your provider key (`GEMINI_API_KEY` or `OPENAI_API_KEY`)
+- `EXA_API_KEY` — for semantic job & company search
 
-**Backend:**
+Leave `VITE_API_BASE_URL` empty in `frontend/.env.local` for local dev — Vite proxies `/api` and `/ws` to `http://localhost:8000`.
+
+### 2. Backend (FastAPI + arq Worker)
+
 ```bash
 python -m venv env
 # Windows PowerShell: .\env\Scripts\Activate.ps1
@@ -103,40 +94,55 @@ python -m venv env
 pip install -r jobpilot/requirements.txt
 ```
 
-**Frontend:**
+Start the API server and `arq` worker in separate terminals from the repo root:
+
 ```bash
-cd frontend
-npm install
+python run_server.py
 ```
 
-### 3. Run Locally (3 Terminals)
+```bash
+arq jobpilot.worker.main.WorkerSettings
+```
 
-1. **FastAPI Server** (from repo root):
-   ```bash
-   python run_server.py
-   ```
-2. **arq Worker** (from repo root):
-   ```bash
-   arq jobpilot.worker.main.WorkerSettings
-   ```
-3. **Frontend Dev Server**:
-   ```bash
-   cd frontend
-   npm run dev
-   ```
+Run unit tests (no external services required for pure unit tests):
 
----
-
-## Verification
-
-**Backend unit tests (no external services required):**
 ```bash
 pytest -m unit jobpilot/tests -q
 ```
 
-**Frontend lint & production build check:**
+### 3. Frontend (React + Vite)
+
+```bash
+cd frontend
+npm ci
+npm run dev     # http://localhost:5173
+```
+
+Lint and build checks:
+
 ```bash
 cd frontend
 npm run lint
 npm run build
 ```
+
+---
+
+## Documentation
+
+| Document | Purpose |
+| :--- | :--- |
+| [jobpilot/assets/jobpilot_architecture.excalidraw](jobpilot/assets/jobpilot_architecture.excalidraw) | Editable Excalidraw system & harness blueprint |
+| [jobpilot/system_design/deep_research_harness_architecture.md](jobpilot/system_design/deep_research_harness_architecture.md) | Guardrails, Policy Engine, Budget, `ToolRegistry`, `EvidenceLedger`, MCP & RAG |
+| [jobpilot/system_design/agentic_job_search_architecture.md](jobpilot/system_design/agentic_job_search_architecture.md) | Multi-agent LangGraph topology, HITL interrupts & smart depth |
+| [jobpilot/system_design/worker_queue_architecture.md](jobpilot/system_design/worker_queue_architecture.md) | `arq` worker, Redis Streams replay & lifecycle |
+| [jobpilot/system_design/database_architecture.md](jobpilot/system_design/database_architecture.md) | Multi-user SQLModel schema, `pgvector` & `AsyncPostgresSaver` |
+| [jobpilot/system_design/cache_architecture.md](jobpilot/system_design/cache_architecture.md) | Upstash REST / local TCP Redis / in-memory cache modes |
+| [jobpilot/system_design/memory_architecture.md](jobpilot/system_design/memory_architecture.md) | Candidate & campaign semantic memory |
+| [jobpilot/system_design/template_architecture.md](jobpilot/system_design/template_architecture.md) | Outreach email tone templates |
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) before opening a pull request or reporting issues.
