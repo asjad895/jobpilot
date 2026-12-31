@@ -12,17 +12,17 @@ It ingests a candidate's resume PDF, plans and executes multi-source deep resear
 - **Event-Driven Overview:** [`jobpilot/assets/job_pilot_arch_event_driven.png`](jobpilot/assets/job_pilot_arch_event_driven.png)
 
 ```mermaid
-flowchart TB
-    UI["Frontend (React 19 + Vite)\nAgent Radar · Swipe UI · Outreach Hub"]
-    API["FastAPI Command Bus (jobpilot/api/main.py)\nscrypt + HS256 JWT · slowapi · CORS · WS"]
-    RED["Redis (Upstash / Local TCP)\narq Queue · Streams Replay · Pub/Sub · Cache"]
-    WRK["arq Worker (jobpilot/worker/main.py)\nLangGraph Runner & Outreach Jobs"]
-    HAR["Enterprise Harness & LangGraph\nGuardrails · Policy Engine · Budget · ToolRegistry · EvidenceLedger"]
-    TOOLS["Tool Backends\nJobSpy · Exa · YC · MCPToolAdapter · HybridRAG"]
-    DB["PostgreSQL + pgvector\nAsyncPostgresSaver · SQLModel · RAG Vectors"]
+graph TD
+    UI["Frontend (React 19 + Vite)<br/>Agent Radar, Swipe UI, Outreach Hub"]
+    API["FastAPI Command Bus (api/main.py)<br/>scrypt + HS256 JWT, slowapi, CORS, WS"]
+    RED["Redis (Upstash / Local TCP)<br/>arq Queue, Streams Replay, Pub/Sub, Cache"]
+    WRK["arq Worker (worker/main.py)<br/>LangGraph Runner and Outreach Jobs"]
+    HAR["Enterprise Harness & LangGraph<br/>Guardrails, Policy Engine, Budget, ToolRegistry, EvidenceLedger"]
+    TOOLS["Tool Backends<br/>JobSpy, Exa, YC, MCPToolAdapter, HybridRAG"]
+    DB["PostgreSQL + pgvector<br/>AsyncPostgresSaver, SQLModel, RAG Vectors"]
 
-    UI <-->|"REST + WS"| API
-    API -->|"enqueue_job"| RED
+    UI <-->|REST and WS| API
+    API -->|enqueue_job| RED
     RED --> WRK
     WRK --> HAR
     HAR --> TOOLS
