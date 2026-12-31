@@ -1,0 +1,42 @@
+# Backend Core Dependencies
+fastapi>=0.100.0
+python-multipart>=0.0.7
+uvicorn>=0.22.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# Database & Storage
+sqlmodel>=0.0.14
+psycopg-pool>=3.1.8
+psycopg-binary>=3.1.8
+boto3>=1.28.0
+
+# LangChain & LangGraph AI Stack
+langgraph>=0.1.0
+langgraph-checkpoint-postgres>=2.0.0
+langchain-core>=0.2.0
+langchain-openai>=0.1.0
+langchain-google-genai>=1.0.0
+google-generativeai>=0.5.0
+litellm>=1.40.0
+
+# Job Search & Scraping
+python-jobspy>=1.1.0
+
+# API Middleware
+slowapi>=0.1.9
+jinja2>=3.1.0
+
+httpx>=0.24.0
+beautifulsoup4>=4.12.0
+pandas>=2.0.0
+arq>=0.25.0
+redis>=5.0.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+
+# Document Parsing & Observability
+pymupdf>=1.23.0
+structlog>=23.1.0

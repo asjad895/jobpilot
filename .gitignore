@@ -1,0 +1,60 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+!jobpilot/.env.example
+.neon
+
+# Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Python virtualenvs & caches
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend build & deps
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Uploaded resumes & local root sample files
+jobpilot/uploads/
+*.pdf
+*.png
+!jobpilot/assets/*.png
+
+# Unrelated workspace directories & scratch files
+--no-deps/
+.agents/
+.archify/
+archive/
+doctor_scribe/
+gpt-researcher/
+langfuse/
+langgraph-interrupt-workflow-template/
+scratch/
+scratch_repos/
+xyra_contextEngine_temp/
+design.md
+exa.md
+skills-lock.json
+utils.py
+VLM Markdown Extraction Research.md
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
